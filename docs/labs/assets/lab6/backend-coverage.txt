@@ -1,5 +1,6 @@
 Run date: 2026-11-30
-Application baseline: c826b8e; additional tests and CSRF changes are in lab-reports.
+Application baseline: c826b8e.
+Coverage tree: 2b58362, integrated into main by merge dd4116b.
 Command:
   SEED_USER_PASSWORD= .venv/bin/coverage run --branch --source=apps manage.py test
   .venv/bin/coverage report -m
