@@ -1,0 +1,30 @@
+@startuml
+|Customer|
+start
+:Choose own booking to cancel;
+|Flutter client|
+:DELETE /api/bookings/{id}\nwith stored JWT;
+|Django API|
+if (JWT valid?) then (no)
+  :Return 401;
+  |Flutter client|
+  :Show authentication error;
+  stop
+else (yes)
+  :Find booking by ID and owner;
+  if (Owned booking exists?) then (no)
+    :Return 404;
+    |Flutter client|
+    :Show booking not found;
+    stop
+  else (yes)
+    |PostgreSQL|
+    :Delete booking;
+    |Django API|
+    :Return 204, empty body;
+    |Flutter client|
+    :Refresh own bookings;
+    stop
+  endif
+endif
+@enduml

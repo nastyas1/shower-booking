@@ -1,0 +1,25 @@
+Run date: 2026-11-30
+Application baseline: f8ee161
+Command: flutter test --coverage
+
+Tests: 25 passed.
+LCOV line coverage: 506 / 612 = 82.68%.
+
+Per production source file:
+  lib/core/network/api_client.dart                              100.00% (4/4)
+  lib/core/network/jwt_interceptor.dart                         100.00% (6/6)
+  lib/core/router/app_router.dart                                71.43% (15/21)
+  lib/features/auth/data/auth_repository.dart                    81.48% (22/27)
+  lib/features/auth/data/secure_token_store.dart                 84.62% (11/13)
+  lib/features/auth/presentation/login_screen.dart               89.52% (94/105)
+  lib/features/booking/data/booking_repository.dart              80.00% (28/35)
+  lib/features/booking/presentation/booking_sheet.dart           96.67% (58/60)
+  lib/features/booking/presentation/my_bookings_screen.dart      76.56% (49/64)
+  lib/features/maintenance/data/maintenance_repository.dart      83.33% (5/6)
+  lib/features/maintenance/presentation/report_issue_screen.dart 75.86% (66/87)
+  lib/features/schedule/data/availability_repository.dart       96.15% (50/52)
+  lib/features/schedule/presentation/schedule_screen.dart        71.82% (79/110)
+  lib/main.dart                                                  62.50% (5/8)
+  lib/theme/app_theme.dart                                      100.00% (14/14)
+
+The LCOV file is generated and ignored by Git at mobile/coverage/lcov.info.
