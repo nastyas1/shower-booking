@@ -1,0 +1,40 @@
+@startuml
+|Customer|
+start
+:Select cabin and time interval;
+:Submit booking request;
+|Flutter client|
+:Attach stored JWT;
+:POST /api/bookings;
+|Django API|
+if (JWT valid?) then (no)
+  :Return 401;
+  |Flutter client|
+  :Show authentication error;
+  stop
+else (yes)
+  :Validate JSON and cabin ID;
+  if (Input valid?) then (no)
+    :Return 400;
+    |Flutter client|
+    :Show validation error;
+    stop
+  else (yes)
+    :Check cabin, maintenance,\noperating time and overlap;
+    if (Booking allowed?) then (no)
+      :Return 400 or 409;
+      |Flutter client|
+      :Show booking conflict;
+      stop
+    else (yes)
+      |PostgreSQL|
+      :Persist booking;
+      |Django API|
+      :Return 201 and booking JSON;
+      |Flutter client|
+      :Show booking confirmation;
+      stop
+    endif
+  endif
+endif
+@enduml

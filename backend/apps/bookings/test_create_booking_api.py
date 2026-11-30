@@ -5,6 +5,10 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from apps.bookings.models import Booking
+from apps.bookings.services.booking import (
+    BookingRequestError,
+    validate_booking_request,
+)
 from apps.bookings.services.availability import get_operating_interval
 from apps.cabins.models import Cabin
 from apps.maintenance.models import MaintenanceRequest
@@ -92,6 +96,26 @@ class CreateBookingApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def test_booking_duration_boundaries(self):
+        for duration in (14, 15, 16, 29, 30, 31, 44, 45, 46):
+            with self.subTest(duration=duration):
+                ends_at = self.starts_at + timedelta(minutes=duration)
+                if duration in (15, 30, 45):
+                    validate_booking_request(
+                        self.cabin,
+                        self.starts_at,
+                        ends_at,
+                        now=self.starts_at - timedelta(seconds=1),
+                    )
+                else:
+                    with self.assertRaises(BookingRequestError):
+                        validate_booking_request(
+                            self.cabin,
+                            self.starts_at,
+                            ends_at,
+                            now=self.starts_at - timedelta(seconds=1),
+                        )
 
     def test_rejects_booking_outside_operating_hours(self):
         response = self._post_booking(

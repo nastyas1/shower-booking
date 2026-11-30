@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+actor Guest
+actor Customer
+actor Administrator
+database PostgreSQL
+
+rectangle "Shower Booking platform\nFlutter + Django REST + Django Admin" {
+  usecase "Register" as UC_Register
+  usecase "Sign in" as UC_Login
+  usecase "Refresh JWT" as UC_Refresh
+  usecase "View availability" as UC_Availability
+  usecase "Create booking" as UC_CreateBooking
+  usecase "View own bookings" as UC_ListBookings
+  usecase "Cancel own booking" as UC_CancelBooking
+  usecase "Report a fault" as UC_Report
+  usecase "Manage cabins" as UC_Cabins
+  usecase "Manage bookings" as UC_Bookings
+  usecase "Process maintenance requests" as UC_Maintenance
+  usecase "View booking utilization" as UC_Stats
+}
+
+Guest --> UC_Register
+Guest --> UC_Login
+Customer --> UC_Refresh
+Customer --> UC_Availability
+Customer --> UC_CreateBooking
+Customer --> UC_ListBookings
+Customer --> UC_CancelBooking
+Customer --> UC_Report
+Administrator --> UC_Cabins
+Administrator --> UC_Bookings
+Administrator --> UC_Maintenance
+Administrator --> UC_Stats
+UC_Register --> PostgreSQL
+UC_Login --> PostgreSQL
+UC_Refresh --> PostgreSQL
+UC_Availability --> PostgreSQL
+UC_CreateBooking --> PostgreSQL
+UC_ListBookings --> PostgreSQL
+UC_CancelBooking --> PostgreSQL
+UC_Report --> PostgreSQL
+UC_Cabins --> PostgreSQL
+UC_Bookings --> PostgreSQL
+UC_Maintenance --> PostgreSQL
+UC_Stats --> PostgreSQL
+@enduml

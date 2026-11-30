@@ -1,0 +1,31 @@
+Run date: 2026-11-30
+Application baseline: f8ee161
+Command:
+  SEED_USER_PASSWORD= .venv/bin/coverage run --branch --source=apps manage.py test
+  .venv/bin/coverage report -m
+
+Tests: 79 passed.
+
+All apps source, including test modules:
+  Combined coverage: 97.58% (coverage.py display: 98%)
+  Statements: 1092 / 1110 = 98.38%
+  Branches: 118 / 130 = 90.77%
+
+Production app code, omitting */test*.py and */tests.py:
+  Combined coverage: 94.60% (coverage.py display: 95%)
+  Statements: 440 / 458 = 96.07%
+  Branches: 86 / 98 = 87.76%
+
+Selected production module combined coverage from coverage.py:
+  bookings/services/availability.py  96%
+  bookings/services/booking.py       89%
+  bookings/views.py                  95%
+  cabins/views.py                    93%
+  maintenance/views.py              100%
+  users/authentication.py            90%
+  users/views.py                     83%
+  Django Admin modules              100%
+
+Test modules are included by the task's literal --source=apps command, so the
+production-only figure is reported separately to avoid inflating application
+coverage. HTML report generated locally at backend/htmlcov/index.html.
