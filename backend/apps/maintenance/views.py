@@ -6,9 +6,10 @@ from django.views.decorators.http import require_POST
 
 from apps.cabins.models import Cabin
 from apps.maintenance.models import MaintenanceRequest
-from apps.users.authentication import get_api_user
+from apps.users.authentication import csrf_exempt_for_jwt, get_api_user
 
 
+@csrf_exempt_for_jwt
 @require_POST
 def create_maintenance_request(request):
     user = get_api_user(request)

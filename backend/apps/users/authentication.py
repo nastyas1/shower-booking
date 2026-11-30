@@ -1,6 +1,22 @@
+from functools import wraps
+
 from django.contrib.auth.models import AnonymousUser
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken
+
+
+def csrf_exempt_for_jwt(view):
+    session_view = csrf_protect(view)
+
+    @csrf_exempt
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if request.headers.get('Authorization') is not None:
+            return view(request, *args, **kwargs)
+        return session_view(request, *args, **kwargs)
+
+    return wrapped
 
 
 def get_api_user(request):

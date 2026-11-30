@@ -16,9 +16,10 @@ from apps.bookings.services.booking import (
     validate_booking_request,
 )
 from apps.cabins.models import Cabin
-from apps.users.authentication import get_api_user
+from apps.users.authentication import csrf_exempt_for_jwt, get_api_user
 
 
+@csrf_exempt_for_jwt
 @require_http_methods(['GET', 'POST'])
 def bookings_collection(request):
     if request.method == 'GET':
@@ -124,6 +125,7 @@ def create_booking(request):
     )
 
 
+@csrf_exempt_for_jwt
 @require_http_methods(['DELETE'])
 def cancel_booking(request, booking_id):
     user = get_api_user(request)

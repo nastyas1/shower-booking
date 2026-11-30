@@ -4,12 +4,14 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
 
 
+@csrf_exempt
 @require_POST
 def register(request):
     try:

@@ -1,5 +1,5 @@
 Run date: 2026-11-30
-Application baseline: f8ee161
+Application baseline: c826b8e; reports and additional tests are in lab-reports.
 Command: flutter test --coverage
 
 Tests: 25 passed.

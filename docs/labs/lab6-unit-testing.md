@@ -2,10 +2,11 @@
 
 ## Условия запуска
 
-Дата: 30.11.2026. Снимок приложения: `f8ee161` на `main`; тесты, добавленные
-для лабораторной, находятся в незакоммиченной рабочей копии ветки `lab-reports`.
-Ubuntu 26.04.1 LTS x86_64; Python 3.14.4; Django 6.1.2; coverage.py 7.18.0;
-Flutter 3.50.0; Dart 3.14.0. Android debug APK собран успешно.
+Дата: 30.11.2026. Исходный снимок приложения: `c826b8e` на `main`.
+Дополнительные тесты, условная CSRF-политика и отчеты проверяются в рабочей
+ветке `lab-reports`. Ubuntu 26.04.1 LTS x86_64; Python 3.14.4; Django 6.1.2;
+coverage.py 7.18.0; Flutter 3.50.0; Dart 3.14.0. Android debug APK собран
+успешно.
 
 Команды:
 
@@ -32,9 +33,9 @@ flutter analyze
 
 | Проверка | Результат |
 |---|---|
-| Django backend | 79 тестов пройдены; `manage.py check` без замечаний |
-| Backend, исходная команда `--source=apps` | 97.58% coverage.py combined; 98.38% statement coverage; 90.77% branch coverage |
-| Backend production, исключены `test*.py`/`tests.py` | 94.60% combined; 96.07% statements (440/458); 87.76% branches (86/98) |
+| Django backend | 88 тестов пройдены; `manage.py check` без замечаний |
+| Backend, исходная команда `--source=apps` | 98.08% coverage.py combined; 98.67% statement coverage; 93.89% branch coverage |
+| Backend production, исключены `test*.py`/`tests.py` | 95.12% combined; 96.41% statements (457/474); 89.00% branches (89/100) |
 | Flutter | 25 тестов пройдены |
 | Flutter line coverage | 82.68% (506/612 строк из `mobile/coverage/lcov.info`) |
 | Flutter analyzer | `No issues found` |
@@ -56,14 +57,14 @@ Flutter сохранил LCOV в `mobile/coverage/lcov.info`. Оба катал�
 
 | Тип | Что входит | Проверяемые свойства |
 |---|---|---|
-| Unit/service | `bookings/test_availability.py` | Вычитание, сортировка, объединение/перекрытие интервалов, клиппинг, невалидный период |
+| Unit/service | `bookings/test_availability.py`, `bookings/test_create_booking_api.py` | Вычитание, сортировка, объединение/перекрытие интервалов, клиппинг, граничные длительности и время |
 | Model | `*/test_models.py` | Связи, ограничения, допустимые длительности, строковое представление |
 | API | booking, availability, auth, maintenance тесты | HTTP-методы/коды, JSON, JWT, бизнес-валидация, ownership |
 | Admin | `users/test_admin.py`, `users/test_admin_stats.py`, `maintenance/test_admin.py` | Регистрация моделей, поиск/фильтры, действие закрытия заявки, dashboard статистика |
 | Management command | `users/tests.py` | Идемпотентность, настройки seed-пользователей, безопасность создания администратора |
 | API integration workflow | maintenance API сценарий | Создание заявки меняет доступность кабинки; закрытие заявки возвращает ее в расписание |
 
-Количество: 79 backend-тестов. Здесь «интеграционный workflow» означает несколько
+Количество backend-тестов: 88. Здесь «интеграционный workflow» означает несколько
 компонентов Django и ORM в одном тестовом процессе; это не нагрузочный тест и не
 проверка одновременных запросов к production PostgreSQL.
 
@@ -85,7 +86,7 @@ Widget-тесты проверяют интерфейс и управляемы�
 Backend production-кода: branch coverage ниже statement coverage. Непокрытые
 ветви сосредоточены в основном в граничных/ошибочных ветках регистрации,
 валидации брони, доступности и аутентификации. Представление booking/service
-имеет 89% в комбинированном отчете; users view — 83%; Django Admin-модули
+имеет 93% в комбинированном отчете; users view — 84%; Django Admin-модули
 покрыты тестами.
 
 Flutter: 82.68% строк; менее покрыты auth repository (81.48%), router (71.43%),
@@ -95,13 +96,14 @@ schedule screen (71.82%), maintenance screen (75.86%) и список броне
 строку как автоматически неисправную: она показывает отсутствие исполнения
 текущим набором.
 
-**Важный пробел интеграции:** ранее полученные при запуске Android логи
-показывали `403 CSRF cookie not set` для JWT POST `/api/bookings` и
-`/api/maintenance`. Нынешние Django API-тесты проходят через стандартный
-test client, где CSRF-проверка обычно выключена; зеленый тест не подтверждает
-фактический mobile POST. Нужен отдельный тест с `Client(enforce_csrf_checks=True)`
-и проверка политики JWT против session-auth. Исправление CSRF не входит в эту
-лабораторную работу и намеренно не маскируется отключением middleware.
+**Интеграционная проблема CSRF:** ранее Android-логи показывали
+`403 CSRF cookie not set` для JWT POST `/api/bookings` и `/api/maintenance`.
+На ветке `lab-reports` добавлена условная политика: JWT-запросы проверяются без
+cookie; session-auth остается под CSRF-защитой. Публичная регистрация не
+использует сессию и доступна без CSRF cookie. Это проверено через
+`Client(enforce_csrf_checks=True)` для регистрации, создания брони, заявки и
+DELETE отмены, включая отказ в session fallback при невалидном JWT. Полный
+suite (88 тестов) прошел; физический Android E2E всё еще требует устройства.
 
 Нет подключенного Android-эмулятора/телефона; `flutter devices` показывает
 только Linux и Chrome. Chrome-запуск не состоялся: проект не настроен для Web.

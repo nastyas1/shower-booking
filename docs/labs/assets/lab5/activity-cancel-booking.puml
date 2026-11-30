@@ -1,4 +1,5 @@
 @startuml
+!pragma layout smetana
 |Customer|
 start
 :Choose own booking to cancel;

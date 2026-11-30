@@ -1,8 +1,10 @@
 import json
 from datetime import date, timedelta
+from itertools import product
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from apps.bookings.models import Booking
 from apps.bookings.services.booking import (
@@ -116,6 +118,139 @@ class CreateBookingApiTests(TestCase):
                             ends_at,
                             now=self.starts_at - timedelta(seconds=1),
                         )
+
+    def test_booking_must_start_after_current_time(self):
+        for current_time in (
+            self.starts_at,
+            self.starts_at + timedelta(microseconds=1),
+        ):
+            with self.subTest(current_time=current_time):
+                with self.assertRaises(BookingRequestError):
+                    validate_booking_request(
+                        self.cabin,
+                        self.starts_at,
+                        self.ends_at,
+                        now=current_time,
+                    )
+
+    def test_exhaustive_finite_booking_factor_combinations(self):
+        valid_token = str(RefreshToken.for_user(self.user).access_token)
+        expired_token = AccessToken.for_user(self.user)
+        expired_token.set_exp(lifetime=-timedelta(days=1))
+        expired_token = str(expired_token)
+        maintenance_statuses = (
+            None,
+            MaintenanceRequest.Status.OPEN,
+            MaintenanceRequest.Status.IN_PROGRESS,
+            MaintenanceRequest.Status.RESOLVED,
+        )
+        authentication_states = ('valid', 'invalid', 'expired', 'missing')
+
+        for duration, active, status, has_overlap, auth_state in product(
+            (15, 30, 45),
+            (False, True),
+            maintenance_statuses,
+            (False, True),
+            authentication_states,
+        ):
+            with self.subTest(
+                duration=duration,
+                active=active,
+                maintenance=status,
+                overlap=has_overlap,
+                auth=auth_state,
+            ):
+                Booking.objects.all().delete()
+                MaintenanceRequest.objects.all().delete()
+                self.cabin.is_active = active
+                self.cabin.save(update_fields=['is_active'])
+                if status is not None:
+                    MaintenanceRequest.objects.create(
+                        cabin=self.cabin,
+                        reported_by=self.user,
+                        description='Finite-combination maintenance case.',
+                        status=status,
+                    )
+                if has_overlap:
+                    Booking.objects.create(
+                        user=self.user,
+                        cabin=self.cabin,
+                        starts_at=self.starts_at,
+                        ends_at=self.starts_at + timedelta(minutes=duration),
+                    )
+
+                if auth_state == 'valid':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = (
+                        f'Bearer {valid_token}'
+                    )
+                elif auth_state == 'invalid':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = 'Bearer invalid'
+                elif auth_state == 'expired':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = (
+                        f'Bearer {expired_token}'
+                    )
+                else:
+                    self.client.defaults.pop('HTTP_AUTHORIZATION', None)
+                    self.client.logout()
+
+                response = self._post_booking(
+                    ends_at=(self.starts_at + timedelta(minutes=duration)).isoformat(),
+                )
+
+                if auth_state != 'valid':
+                    expected_status = 401
+                elif (
+                    not active
+                    or status in {
+                        MaintenanceRequest.Status.OPEN,
+                        MaintenanceRequest.Status.IN_PROGRESS,
+                    }
+                    or has_overlap
+                ):
+                    expected_status = 409
+                else:
+                    expected_status = 201
+                self.assertEqual(response.status_code, expected_status)
+
+    def test_exhaustive_booking_collection_http_methods_and_auth_states(self):
+        valid_token = str(RefreshToken.for_user(self.user).access_token)
+        expired_token = AccessToken.for_user(self.user)
+        expired_token.set_exp(lifetime=-timedelta(days=1))
+        expired_token = str(expired_token)
+        methods = ('GET', 'POST', 'DELETE')
+        auth_states = ('valid', 'invalid', 'expired', 'missing')
+
+        for auth_state, method in product(auth_states, methods):
+            with self.subTest(auth=auth_state, method=method):
+                Booking.objects.all().delete()
+                if auth_state == 'valid':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = (
+                        f'Bearer {valid_token}'
+                    )
+                elif auth_state == 'invalid':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = 'Bearer invalid'
+                elif auth_state == 'expired':
+                    self.client.defaults['HTTP_AUTHORIZATION'] = (
+                        f'Bearer {expired_token}'
+                    )
+                else:
+                    self.client.defaults.pop('HTTP_AUTHORIZATION', None)
+                    self.client.logout()
+
+                if method == 'GET':
+                    response = self.client.get('/api/bookings')
+                elif method == 'POST':
+                    response = self._post_booking()
+                else:
+                    response = self.client.delete('/api/bookings')
+
+                expected_status = (
+                    405 if method == 'DELETE'
+                    else 200 if method == 'GET' and auth_state == 'valid'
+                    else 201 if method == 'POST' and auth_state == 'valid'
+                    else 401
+                )
+                self.assertEqual(response.status_code, expected_status)
 
     def test_rejects_booking_outside_operating_hours(self):
         response = self._post_booking(

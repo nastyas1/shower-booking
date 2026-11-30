@@ -1,9 +1,9 @@
 @startuml
+!pragma layout smetana
 left to right direction
 actor Guest
 actor Customer
 actor Administrator
-database PostgreSQL
 
 rectangle "Shower Booking platform\nFlutter + Django REST + Django Admin" {
   usecase "Register" as UC_Register
@@ -32,16 +32,4 @@ Administrator --> UC_Cabins
 Administrator --> UC_Bookings
 Administrator --> UC_Maintenance
 Administrator --> UC_Stats
-UC_Register --> PostgreSQL
-UC_Login --> PostgreSQL
-UC_Refresh --> PostgreSQL
-UC_Availability --> PostgreSQL
-UC_CreateBooking --> PostgreSQL
-UC_ListBookings --> PostgreSQL
-UC_CancelBooking --> PostgreSQL
-UC_Report --> PostgreSQL
-UC_Cabins --> PostgreSQL
-UC_Bookings --> PostgreSQL
-UC_Maintenance --> PostgreSQL
-UC_Stats --> PostgreSQL
 @enduml
