@@ -2,9 +2,11 @@
 
 ## Условия запуска
 
-Дата: 30.11.2026. Исходный снимок приложения: `c826b8e` на `main`.
-Дополнительные тесты, условная CSRF-политика и отчеты проверяются в рабочей
-ветке `lab-reports`. Ubuntu 26.04.1 LTS x86_64; Python 3.14.4; Django 6.1.2;
+Дата: 30.11.2026. Исходный снимок приложения: `c826b8e`. Итоговый код с
+лабораторными тестами и условной CSRF-политикой находится в коммите `2b58362`
+и включен в `main` коммитом `dd4116b`. Coverage-команды запускались на дереве
+`2b58362`, вошедшем в этот merge. Ubuntu 26.04.1 LTS x86_64; Python 3.14.4;
+Django 6.1.2;
 coverage.py 7.18.0; Flutter 3.50.0; Dart 3.14.0. Android debug APK собран
 успешно.
 
@@ -57,15 +59,17 @@ Flutter сохранил LCOV в `mobile/coverage/lcov.info`. Оба катал�
 
 | Тип | Что входит | Проверяемые свойства |
 |---|---|---|
-| Unit/service | `bookings/test_availability.py`, `bookings/test_create_booking_api.py` | Вычитание, сортировка, объединение/перекрытие интервалов, клиппинг, граничные длительности и время |
+| Изолированные unit-тесты | `SubtractIntervalsTests` в `bookings/test_availability.py` (`SimpleTestCase`) | Вычитание, сортировка, объединение/перекрытие интервалов, клиппинг и некорректный рабочий интервал; ORM не используется |
+| Django component/integration | `AvailableIntervalsQueryTests` в `bookings/test_availability.py`; граничный тест в `bookings/test_create_booking_api.py` | Проверки, использующие ORM, Django `TestCase` и доменные проверки с обращением к данным |
 | Model | `*/test_models.py` | Связи, ограничения, допустимые длительности, строковое представление |
-| API | booking, availability, auth, maintenance тесты | HTTP-методы/коды, JSON, JWT, бизнес-валидация, ownership |
+| API/component | booking, availability, auth, maintenance тесты, включая `test_create_booking_api.py` | HTTP-методы/коды, JSON, JWT, бизнес-валидация, ownership |
 | Admin | `users/test_admin.py`, `users/test_admin_stats.py`, `maintenance/test_admin.py` | Регистрация моделей, поиск/фильтры, действие закрытия заявки, dashboard статистика |
 | Management command | `users/tests.py` | Идемпотентность, настройки seed-пользователей, безопасность создания администратора |
 | API integration workflow | maintenance API сценарий | Создание заявки меняет доступность кабинки; закрытие заявки возвращает ее в расписание |
 
-Количество backend-тестов: 88. Здесь «интеграционный workflow» означает несколько
-компонентов Django и ORM в одном тестовом процессе; это не нагрузочный тест и не
+Количество backend-тестов: 88, из них не все являются unit-тестами. «Django
+component/integration» здесь означает совместную проверку нескольких
+компонентов Django и ORM через тестовую базу; это не нагрузочный тест и не
 проверка одновременных запросов к production PostgreSQL.
 
 ### Flutter
@@ -98,7 +102,7 @@ schedule screen (71.82%), maintenance screen (75.86%) и список броне
 
 **Интеграционная проблема CSRF:** ранее Android-логи показывали
 `403 CSRF cookie not set` для JWT POST `/api/bookings` и `/api/maintenance`.
-На ветке `lab-reports` добавлена условная политика: JWT-запросы проверяются без
+В итоговом коде добавлена условная политика: JWT-запросы проверяются без
 cookie; session-auth остается под CSRF-защитой. Публичная регистрация не
 использует сессию и доступна без CSRF cookie. Это проверено через
 `Client(enforce_csrf_checks=True)` для регистрации, создания брони, заявки и

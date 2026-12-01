@@ -1,5 +1,6 @@
 Run date: 2026-11-30
-Application baseline: c826b8e; reports and additional tests are in lab-reports.
+Application baseline: c826b8e.
+Coverage tree: 2b58362, integrated into main by merge dd4116b.
 Command: flutter test --coverage
 
 Tests: 25 passed.
